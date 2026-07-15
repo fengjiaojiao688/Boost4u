@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>品牌撰稿 — Boost4u</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-base:        #ECE9E0;
+  --bg-raised:      #F5F3EC;
+  --bg-overlay:     #FDFCF8;
+  --bg-inverted:    #141413;
+  --text-primary:   #141413;
+  --text-secondary: #6B6860;
+  --text-muted:     #B0AEA5;
+  --text-inverted:  #FAF9F5;
+  --border-default: #D8D5CC;
+  --border-subtle:  #E8E6DC;
+  --accent-orange:  #D97757;
+  --accent-warm:    #C96442;
+  --accent-blue:    #6A9BCC;
+  --accent-green:   #788C5D;
+  --success:        #6B8F47;
+  --warning:        #C9943A;
+  --error:          #C0453A;
+  --shadow-card:    0 2px 12px rgba(20,20,19,0.07);
+  --shadow-elevated: 0 8px 32px rgba(20,20,19,0.08);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Poppins', 'Arial', sans-serif;
+  background-color: var(--bg-base);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.55;
+}
+
+a { color: inherit; text-decoration: none; }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 clamp(24px, 5vw, 64px); }
+
+/* NAV */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(236, 233, 224, 0.88);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.nav-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  max-width: 1200px; margin: 0 auto;
+  padding: 14px clamp(24px, 5vw, 64px);
+}
+.nav-logo { font-family: 'Lora', serif; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+.nav-logo span { color: var(--accent-orange); }
+.nav-links { display: flex; gap: 2rem; align-items: center; }
+.nav-links a { font-size: 0.85rem; font-weight: 500; color: var(--text-secondary); transition: color 0.2s; }
+.nav-links a:hover, .nav-links a.active { color: var(--accent-warm); }
+
+/* PAGE HEADER */
+.page-header {
+  background: var(--bg-inverted);
+  padding: clamp(40px, 6vw, 72px) clamp(24px, 5vw, 64px);
+  text-align: center; position: relative; overflow: hidden;
+}
+.page-header::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(217,119,87,0.08) 0%, transparent 60%);
+  pointer-events: none;
+}
+.page-header .ws-badge {
+  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px;
+  background: rgba(255,255,255,0.08); border-radius: 999px; padding: 5px 18px;
+  font-size: 0.72rem; font-weight: 500; color: var(--text-muted);
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.page-header .ws-badge::before {
+  content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent-orange);
+}
+.page-header h1 {
+  font-family: 'Lora', 'Georgia', serif; font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 600; color: var(--text-inverted); letter-spacing: -0.01em;
+  margin-bottom: 8px; position: relative; z-index: 1;
+}
+.page-header p {
+  font-size: 0.92rem; color: #9D9A91; max-width: 520px; margin: 0 auto;
+  position: relative; z-index: 1;
+}
+
+/* CONFIG BAR */
+.config-bar {
+  display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;
+  padding: 20px 0; margin-bottom: 8px;
+}
+.config-bar .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 140px; }
+.config-bar .field label {
+  font-size: 0.68rem; font-weight: 600; color: var(--text-secondary);
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.config-bar .field input {
+  font-family: 'Poppins', sans-serif; font-size: 0.85rem;
+  background: var(--bg-overlay); border: 1px solid var(--border-default);
+  border-radius: 8px; padding: 9px 12px; color: var(--text-primary);
+  transition: border-color 0.2s; outline: none;
+}
+.config-bar .field input:focus { border-color: var(--accent-orange); }
+.config-bar .field input::placeholder { color: var(--text-muted); }
+.config-bar .btn-save {
+  background: var(--bg-inverted); color: var(--text-inverted);
+  border: none; border-radius: 8px; padding: 10px 20px;
+  font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 0.82rem;
+  cursor: pointer; transition: all 0.2s var(--ease); white-space: nowrap;
+}
+.config-bar .btn-save:hover { opacity: 0.85; transform: translateY(-1px); }
+.config-bar .btn-save.saved { background: var(--accent-green); }
+
+/* WORKFLOW */
+.workflow { padding-bottom: 80px; }
+
+.step-block {
+  background: var(--bg-raised); border: 1px solid var(--border-subtle);
+  border-radius: 16px; padding: clamp(20px, 3vw, 32px);
+  margin-bottom: 20px; box-shadow: var(--shadow-card);
+}
+.step-header {
+  display: flex; align-items: center; gap: 16px; margin-bottom: 16px;
+}
+.step-num {
+  font-family: 'Lora', serif; font-size: 1.6rem; font-weight: 700;
+  color: var(--accent-orange); flex-shrink: 0; min-width: 36px;
+}
+.step-header h3 {
+  font-family: 'Lora', 'Georgia', serif; font-size: 1.15rem; font-weight: 600;
+}
+.step-header .step-hint { font-size: 0.78rem; color: var(--text-muted); margin-left: auto; }
+
+.param-row {
+  display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.param-row .field { flex: 1; min-width: 130px; }
+.param-row .field label {
+  display: block; font-size: 0.7rem; font-weight: 600; color: var(--text-secondary);
+  text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px;
+}
+.param-row .field input,
+.param-row .field select {
+  width: 100%; font-family: 'Poppins', sans-serif; font-size: 0.85rem;
+  background: var(--bg-overlay); border: 1px solid var(--border-default);
+  border-radius: 8px; padding: 9px 12px; color: var(--text-primary);
+  outline: none; transition: border-color 0.2s;
+}
+.param-row .field input:focus,
+.param-row .field select:focus { border-color: var(--accent-orange); }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--accent-orange); color: #fff;
+  border: none; border-radius: 8px; padding: 10px 24px;
+  font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 0.85rem;
+  cursor: pointer; transition: all 0.2s var(--ease); white-space: nowrap;
+}
+.btn:hover { background: var(--accent-warm); transform: translateY(-1px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn-outline {
+  background: transparent; color: var(--accent-warm);
+  border: 1.5px solid var(--accent-warm);
+}
+.btn-outline:hover { background: rgba(201,100,66,0.08); }
+
+/* RESULT CARDS */
+.result-section { margin-top: 20px; display: none; }
+.result-section.visible { display: block; }
+
+.choice-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px; margin-bottom: 16px;
+}
+.choice-card {
+  background: var(--bg-overlay); border: 1.5px solid var(--border-subtle);
+  border-radius: 12px; padding: 18px 20px; cursor: pointer;
+  transition: all 0.25s var(--ease);
+}
+.choice-card:hover { border-color: var(--border-default); box-shadow: var(--shadow-card); }
+.choice-card.selected {
+  border-color: var(--accent-orange);
+  background: rgba(217,119,87,0.04);
+}
+.choice-card .choice-label {
+  font-size: 0.68rem; font-weight: 600; color: var(--accent-warm);
+  text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px;
+}
+.choice-card .choice-text { font-size: 0.88rem; color: var(--text-primary); line-height: 1.6; }
+
+/* OUTLINE */
+.outline-display { margin-bottom: 16px; }
+.outline-item {
+  padding: 14px 18px; border-left: 3px solid var(--accent-orange);
+  margin-bottom: 10px; background: var(--bg-overlay); border-radius: 0 8px 8px 0;
+}
+.outline-item .oi-main {
+  font-size: 0.95rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;
+}
+.outline-item .oi-sub {
+  font-size: 0.8rem; color: var(--text-secondary); display: flex; flex-wrap: wrap; gap: 6px;
+}
+.outline-item .oi-sub span {
+  background: rgba(217,119,87,0.08); color: var(--accent-warm);
+  border-radius: 4px; padding: 2px 10px; font-size: 0.73rem;
+}
+
+/* STREAMING OUTPUT */
+.stream-output {
+  background: var(--bg-overlay); border: 1px solid var(--border-default);
+  border-radius: 12px; padding: 24px; max-height: 480px; overflow-y: auto;
+  font-size: 0.9rem; line-height: 1.8; color: var(--text-primary);
+  white-space: pre-wrap; word-break: break-word;
+  margin-bottom: 16px;
+}
+.stream-output .cursor::after {
+  content: '|'; animation: blink 0.8s steps(1) infinite;
+  color: var(--accent-orange); font-weight: 700;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+.export-bar { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* STATUS */
+.status-msg {
+  font-size: 0.8rem; padding: 8px 14px; border-radius: 8px; margin-top: 8px;
+  display: none;
+}
+.status-msg.error   { display: block; background: rgba(192,69,58,0.1); color: var(--error); }
+.status-msg.success { display: block; background: rgba(107,143,71,0.1); color: var(--success); }
+.status-msg.info    { display: block; background: rgba(106,155,204,0.1); color: var(--accent-blue); }
+
+.spinner {
+  display: inline-block; width: 14px; height: 14px;
+  border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+  border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Loading / Progress ── */
+.gen-progress{
+  display:flex;align-items:center;gap:14px;padding:16px 20px;margin-bottom:16px;
+  background:var(--bg-overlay);border:1px solid var(--border-subtle);border-radius:12px;
+  animation:fadeSlideIn 0.3s var(--ease);
+}
+.gen-progress .gp-ring{
+  position:relative;width:36px;height:36px;flex-shrink:0;
+}
+.gen-progress .gp-ring svg{width:36px;height:36px;transform:rotate(-90deg)}
+.gen-progress .gp-ring .ring-bg{fill:none;stroke:var(--border-subtle);stroke-width:3}
+.gen-progress .gp-ring .ring-fill{
+  fill:none;stroke:var(--accent-orange);stroke-width:3;stroke-linecap:round;
+  stroke-dasharray:80;stroke-dashoffset:80;animation:ringProgress 1.8s var(--ease) infinite;
+}
+.gen-progress .gp-text{flex:1}
+.gen-progress .gp-text .gp-label{font-size:0.84rem;font-weight:500;color:var(--text-primary)}
+.gen-progress .gp-text .gp-sub{font-size:0.72rem;color:var(--text-muted);margin-top:3px}
+.gen-progress .gp-elapsed{
+  font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--text-muted);flex-shrink:0;
+}
+
+/* Skeleton cards */
+.skeleton-card{
+  background:var(--bg-overlay);border:1.5px solid var(--border-subtle);
+  border-radius:12px;padding:18px 20px;
+}
+.skeleton-card .sk-line{
+  height:12px;border-radius:4px;margin-bottom:10px;
+  background:linear-gradient(100deg,var(--border-subtle) 25%,var(--bg-overlay) 50%,var(--border-subtle) 75%);
+  background-size:200% 100%;animation:shimmer 1.6s infinite;
+}
+.skeleton-card .sk-line:first-child{width:30%}
+.skeleton-card .sk-line:last-child{width:85%;margin-bottom:0}
+.skeleton-card:nth-child(1) .sk-line{animation-delay:0s}
+.skeleton-card:nth-child(2) .sk-line{animation-delay:0.08s}
+.skeleton-card:nth-child(3) .sk-line{animation-delay:0.16s}
+.skeleton-card:nth-child(4) .sk-line{animation-delay:0.24s}
+.skeleton-card:nth-child(5) .sk-line{animation-delay:0.32s}
+
+/* Skeleton outline */
+.skeleton-outline .sk-ol-item{
+  padding:14px 18px;border-left:3px solid var(--border-subtle);
+  margin-bottom:10px;background:var(--bg-overlay);border-radius:0 8px 8px 0;
+}
+.skeleton-outline .sk-ol-line{
+  height:11px;border-radius:4px;margin-bottom:8px;
+  background:linear-gradient(100deg,var(--border-subtle) 25%,var(--bg-overlay) 50%,var(--border-subtle) 75%);
+  background-size:200% 100%;animation:shimmer 1.6s infinite;
+}
+.skeleton-outline .sk-ol-line:first-child{width:50%}
+.skeleton-outline .sk-ol-line:last-child{width:75%;margin-bottom:0;height:9px}
+.skeleton-outline .sk-ol-item:nth-child(1) .sk-ol-line{animation-delay:0s}
+.skeleton-outline .sk-ol-item:nth-child(2) .sk-ol-line{animation-delay:0.1s}
+.skeleton-outline .sk-ol-item:nth-child(3) .sk-ol-line{animation-delay:0.2s}
+.skeleton-outline .sk-ol-item:nth-child(4) .sk-ol-line{animation-delay:0.3s}
+
+/* Section-level progress */
+.section-progress{
+  display:flex;align-items:center;gap:10px;padding:10px 16px;margin-bottom:12px;
+  background:var(--bg-overlay);border:1px solid var(--border-subtle);border-radius:8px;
+  font-size:0.82rem;color:var(--text-primary);
+}
+.section-progress .sp-done{color:var(--success);font-weight:600}
+.section-progress .sp-total{color:var(--text-secondary)}
+
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes fadeSlideIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ringProgress{0%{stroke-dashoffset:80}50%{stroke-dashoffset:20}100%{stroke-dashoffset:80}}
+
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .config-bar .field { min-width: 100%; }
+  .choice-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">boost<span>4</span>u</a>
+    <div class="nav-links">
+      <a href="index.html">总览</a>
+      <a href="content-studio.html" class="active">品牌撰稿</a>
+      <a href="brand-intelligence.html">品牌可见度</a>
+      <a href="content-insight.html">内容策略</a>
+      <a href="action-center.html">分发决策</a>
+    </div>
+  </div>
+</nav>
+
+<header class="page-header">
+  <div class="ws-badge">品牌内容创作引擎</div>
+  <h1>标准化品牌文章创作</h1>
+  <p>7 步完成专业品牌内容，从选题到导出全流程 AI 辅助</p>
+</header>
+
+<div class="container workflow">
+
+  <!-- CONFIG BAR -->
+  <div class="config-bar" id="configBar">
+    <div class="field" style="min-width:100px;">
+      <label>AI 服务授权</label>
+      <div style="display:flex;align-items:center;gap:8px;padding:9px 0;">
+        <span id="keyIndicator" style="font-size:0.78rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;">加载中…</span>
+        <a href="login.html" style="font-size:0.72rem;color:var(--accent-warm);font-weight:500;white-space:nowrap;">修改</a>
+      </div>
+    </div>
+    <div class="field">
+      <label>品牌名称</label>
+      <input type="text" id="cfgBrand" placeholder="例如：您的品牌名称">
+    </div>
+    <div class="field">
+      <label>垂直领域</label>
+      <input type="text" id="cfgNiche" placeholder="例如：消费品、SaaS 服务">
+    </div>
+    <div class="field">
+      <label>竞品（逗号分隔）</label>
+      <input type="text" id="cfgCompetitors" placeholder="例如：品牌A, 品牌B">
+    </div>
+    <div class="field">
+      <label>品牌人设（可选）</label>
+      <input type="text" id="cfgPersona" placeholder="自定义品牌风格描述">
+    </div>
+    <button class="btn-save" id="btnSaveCfg" onclick="Studio.saveConfig()">保存配置</button>
+  </div>
+  <div class="status-msg" id="cfgStatus"></div>
+
+  <!-- STEP 1+2: Parameters -->
+  <div class="step-block" id="stepParams">
+    <div class="step-header">
+      <div class="step-num">01</div>
+      <h3>内容参数</h3>
+      <span class="step-hint">设置创作目标与风格偏好</span>
+    </div>
+
+    <div class="param-row">
+      <div class="field">
+        <label>创作模式</label>
+        <select id="paramMode">
+          <option value="keyword">基于关键词</option>
+          <option value="product">基于产品信息</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>目标关键词</label>
+        <input type="text" id="paramKeyword" placeholder="例如：手工水晶杯推荐">
+      </div>
+      <div class="field">
+        <label>目标市场</label>
+        <input type="text" id="paramMarket" value="全球" placeholder="例如：全球、中国">
+      </div>
+      <div class="field">
+        <label>输出语言</label>
+        <select id="paramLanguage">
+          <option value="中文">中文</option>
+          <option value="English">English</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="productInfoFields" style="display:none;">
+      <div class="param-row">
+        <div class="field">
+          <label>产品名称</label>
+          <input type="text" id="paramProductName" placeholder="产品名称">
+        </div>
+        <div class="field" style="flex:2;">
+          <label>产品描述</label>
+          <input type="text" id="paramProductDesc" placeholder="产品特点、材质、工艺等描述信息">
+        </div>
+      </div>
+    </div>
+
+    <div class="param-row">
+      <div class="field">
+        <label>目标字数</label>
+        <select id="paramWordCount">
+          <option value="800">800 字</option>
+          <option value="1500" selected>1500 字</option>
+          <option value="2500">2500 字</option>
+          <option value="4000">4000 字</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>内容风格</label>
+        <select id="paramTone">
+          <option value="专业">专业</option>
+          <option value="轻松">轻松</option>
+          <option value="权威">权威</option>
+          <option value="亲切">亲切</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>叙述视角</label>
+        <select id="paramPerspective">
+          <option value="第二人称">第二人称（你/您）</option>
+          <option value="第一人称">第一人称（我们）</option>
+          <option value="第三人称">第三人称（客观）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>易读性</label>
+        <select id="paramReadability">
+          <option value="初中水平">初中水平</option>
+          <option value="高中水平">高中水平</option>
+          <option value="大学水平">大学水平</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="param-row">
+      <div class="field">
+        <label>创意方向数量</label>
+        <select id="paramDirCount">
+          <option value="3" selected>3 个</option>
+          <option value="5">5 个</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>标题方案数量</label>
+        <select id="paramTitleCount">
+          <option value="3" selected>3 个</option>
+          <option value="5">5 个</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>其他要求（可选）</label>
+        <input type="text" id="paramOtherReq" placeholder="额外说明，如引用格式等">
+      </div>
+    </div>
+
+    <button class="btn" id="btnGenDir" onclick="Studio.step3Directions()">生成创意方向</button>
+    <div class="status-msg" id="dirStatus"></div>
+  </div>
+
+  <!-- STEP 3: Creative Directions -->
+  <div class="step-block result-section" id="blockDirections">
+    <div class="step-header">
+      <div class="step-num">02</div>
+      <h3>选择创意方向</h3>
+      <span class="step-hint">点击选择一个方向，然后确认</span>
+    </div>
+    <div class="choice-grid" id="directionsGrid"></div>
+    <button class="btn" id="btnConfirmDir" onclick="Studio.confirmDirection()" style="display:none;margin-top:12px;">确认方向，生成标题</button>
+  </div>
+
+  <!-- STEP 4: Titles -->
+  <div class="step-block result-section" id="blockTitles">
+    <div class="step-header">
+      <div class="step-num">03</div>
+      <h3>选择文章标题</h3>
+      <span class="step-hint">点击选择一个标题，然后确认</span>
+    </div>
+    <div class="choice-grid" id="titlesGrid"></div>
+    <button class="btn" id="btnConfirmTitle" onclick="Studio.confirmTitle()" style="display:none;margin-top:12px;">确认标题，生成大纲</button>
+  </div>
+
+  <!-- STEP 5: Outline -->
+  <div class="step-block result-section" id="blockOutline">
+    <div class="step-header">
+      <div class="step-num">04</div>
+      <h3>内容大纲</h3>
+      <span class="step-hint">确认大纲结构，逐节或全部生成正文</span>
+    </div>
+    <div class="outline-display" id="outlineDisplay"></div>
+    <div class="param-row">
+      <div class="field" style="max-width:160px;">
+        <label>每节目标字数</label>
+        <input type="number" id="paramSectionWords" value="300" min="100" max="1000" step="50">
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <button class="btn" id="btnStreamAll" onclick="Studio.step6GenerateAll()">流式生成全部章节</button>
+      <span style="font-size:0.78rem;color:var(--text-muted);">或逐节生成：</span>
+      <div id="sectionButtons" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+    </div>
+    <div class="status-msg" id="streamStatus"></div>
+  </div>
+
+  <!-- STEP 6: Streaming Output -->
+  <div class="step-block result-section" id="blockBody">
+    <div class="step-header">
+      <div class="step-num">05</div>
+      <h3>正文输出</h3>
+      <span class="step-hint" id="bodyHint">等待生成…</span>
+    </div>
+    <div class="stream-output" id="streamOutput"></div>
+    <div class="export-bar">
+      <button class="btn" id="btnExportWord" onclick="Studio.exportWord()" disabled>导出 Word</button>
+      <button class="btn btn-outline" id="btnExportPdf" onclick="Studio.exportPdf()" disabled>导出 PDF</button>
+      <span style="font-size:0.78rem;color:var(--text-muted);margin-left:8px;" id="wordCountLabel"></span>
+    </div>
+  </div>
+
+</div>
+
+<script src="/static/app.js"></script>
+<script>
+const Studio = {
+  state: {
+    directions: [],
+    titles: [],
+    outline: [],
+    selectedDirection: -1,
+    selectedTitle: -1,
+    fullText: '',
+    sectionsGenerated: {}
+  },
+
+  _apiKey()     { return ''; },
+  _brand()      { return document.getElementById('cfgBrand').value.trim(); },
+  _niche()      { return document.getElementById('cfgNiche').value.trim(); },
+  _competitors(){ return document.getElementById('cfgCompetitors').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean); },
+  _persona()    { return document.getElementById('cfgPersona').value.trim(); },
+  _keyword()    { return document.getElementById('paramKeyword').value.trim(); },
+  _market()     { return document.getElementById('paramMarket').value.trim(); },
+  _language()   { return document.getElementById('paramLanguage').value; },
+  _wordCount()  { return parseInt(document.getElementById('paramWordCount').value); },
+  _tone()       { return document.getElementById('paramTone').value; },
+  _perspective(){ return document.getElementById('paramPerspective').value; },
+  _readability(){ return document.getElementById('paramReadability').value; },
+  _dirCount()   { return parseInt(document.getElementById('paramDirCount').value); },
+  _titleCount() { return parseInt(document.getElementById('paramTitleCount').value); },
+  _otherReq()   { return document.getElementById('paramOtherReq').value.trim(); },
+  _sectionWords(){ return parseInt(document.getElementById('paramSectionWords').value)||300; },
+  _productInfo(){
+    if (document.getElementById('paramMode').value !== 'product') return null;
+    const n = document.getElementById('paramProductName').value.trim();
+    const d = document.getElementById('paramProductDesc').value.trim();
+    return (n||d) ? { name:n, description:d } : null;
+  },
+
+  async _post(path, body) {
+    const sid = localStorage.getItem('boost4u_sid') || 'default';
+    const resp = await fetch('/api' + path, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ session_id:sid, persona_context:this._persona(), ...body })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || resp.statusText);
+    return data;
+  },
+
+  _status(elId, msg, type) {
+    const el = document.getElementById(elId);
+    el.textContent = msg; el.className = 'status-msg ' + type;
+  },
+  _clearStatus(elId) { const el = document.getElementById(elId); el.className='status-msg'; el.textContent=''; },
+
+  _btnLoading(btn, loading, label) {
+    const el = typeof btn==='string' ? document.getElementById(btn) : btn;
+    if (loading) { el._orig = el.innerHTML; el.disabled = true; el.innerHTML = '<span class="spinner"></span> ' + label; }
+    else { el.disabled = false; el.innerHTML = el._orig || el.textContent; }
+  },
+
+  /* Progress + Skeleton helpers */
+  _genTimerId: null,
+  _genStartTime: 0,
+
+  _showGenProgress(targetId, label, sub) {
+    const target = document.getElementById(targetId);
+    if (!target) return;
+    target.innerHTML = '<div class="gen-progress" id="__gp">' +
+      '<div class="gp-ring"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="12"/><circle class="ring-fill" cx="18" cy="18" r="12"/></svg></div>' +
+      '<div class="gp-text"><div class="gp-label">' + this._esc(label) + '</div><div class="gp-sub">' + this._esc(sub || '') + '</div></div>' +
+      '<div class="gp-elapsed" id="__gpe">0.0s</div></div>';
+    this._genStartTime = Date.now();
+    this._tickGenElapsed();
+  },
+
+  _updateGenProgress(label, sub) {
+    const gp = document.getElementById('__gp');
+    if (!gp) return;
+    const l = gp.querySelector('.gp-label'); if (l) l.textContent = label;
+    const s = gp.querySelector('.gp-sub'); if (s && sub) s.textContent = sub;
+  },
+
+  _tickGenElapsed() {
+    const el = document.getElementById('__gpe');
+    if (!el) { this._genTimerId = null; return; }
+    el.textContent = ((Date.now() - this._genStartTime) / 1000).toFixed(1) + 's';
+    this._genTimerId = requestAnimationFrame(() => this._tickGenElapsed());
+  },
+
+  _hideGenProgress() {
+    if (this._genTimerId) { cancelAnimationFrame(this._genTimerId); this._genTimerId = null; }
+    const gp = document.getElementById('__gp');
+    if (gp) gp.remove();
+  },
+
+  _showSkeletonCards(targetId, count) {
+    const target = document.getElementById(targetId);
+    if (!target) return;
+    target.innerHTML = Array(count || 3).fill(
+      '<div class="skeleton-card"><div class="sk-line"></div><div class="sk-line"></div></div>'
+    ).join('');
+  },
+
+  _showSkeletonOutline(targetId, count) {
+    const target = document.getElementById(targetId);
+    if (!target) return;
+    target.innerHTML = '<div class="skeleton-outline">' +
+      Array(count || 4).fill(
+        '<div class="sk-ol-item"><div class="sk-ol-line"></div><div class="sk-ol-line"></div></div>'
+      ).join('') + '</div>';
+  },
+
+  /* Config */
+  async saveConfig() {
+    const btn = document.getElementById('btnSaveCfg');
+    this._btnLoading(btn, true, '保存中…');
+    try {
+      await this._post('/session', {
+        brand: this._brand(), niche: this._niche(),
+        competitors: this._competitors(), persona_context: this._persona()
+      });
+      btn.classList.add('saved');
+      this._status('cfgStatus', '配置已保存', 'success');
+      setTimeout(()=>{ btn.classList.remove('saved'); btn.innerHTML='保存配置'; }, 2000);
+    } catch(e) { this._status('cfgStatus', e.message, 'error'); }
+    this._btnLoading(btn, false);
+  },
+
+  async loadConfig() {
+    try {
+      const sid = localStorage.getItem('boost4u_sid') || 'default';
+      const resp = await fetch('/api/session?session_id=' + sid);
+      if (!resp.ok) { this._redirectToLogin(); return; }
+      const cfg = await resp.json();
+      if (!cfg.api_key) { this._redirectToLogin(); return; }
+      localStorage.setItem('boost4u_ready', '1');
+      document.getElementById('keyIndicator').textContent = cfg.api_key || '已设置';
+      if (cfg.brand) document.getElementById('cfgBrand').value = cfg.brand;
+      if (cfg.niche) document.getElementById('cfgNiche').value = cfg.niche;
+      if (cfg.competitors) document.getElementById('cfgCompetitors').value = cfg.competitors.join(', ');
+      if (cfg.persona_context) document.getElementById('cfgPersona').value = cfg.persona_context;
+    } catch(e) { this._redirectToLogin(); }
+  },
+
+  _redirectToLogin() {
+    if (window.location.pathname.indexOf('login.html') === -1) {
+      window.location.replace('login.html');
+    }
+  },
+
+  /* Step 3: Directions */
+  async step3Directions() {
+    const btn = document.getElementById('btnGenDir');
+    this._btnLoading(btn, true, '生成中…');
+    this._clearStatus('dirStatus');
+    this.state.selectedDirection = -1;
+    this.state.selectedTitle = -1;
+    this.state.outline = [];
+    document.getElementById('blockDirections').classList.add('visible');
+    this._showGenProgress('directionsGrid', '正在生成创意方向…', 'AI 分析市场与关键词，构思差异化切入点');
+    this._showSkeletonCards('directionsGrid', 3);
+    document.getElementById('blockDirections').scrollIntoView({behavior:'smooth',block:'center'});
+
+    try {
+      const data = await this._post('/studio/directions', {
+        keyword: this._keyword(), market: this._market(), language: this._language(),
+        product_info: this._productInfo(), count: this._dirCount()
+      });
+      this.state.directions = data.directions || [];
+      this._renderDirections();
+    } catch(e) { this._status('dirStatus', e.message, 'error'); this._hideGenProgress(); }
+    this._btnLoading(btn, false);
+  },
+
+  _renderDirections() {
+    this._hideGenProgress();
+    document.getElementById('directionsGrid').innerHTML = this.state.directions.map((d,i) => `
+      <div class="choice-card ${i===this.state.selectedDirection?'selected':''}" onclick="Studio.selectDirection(${i})">
+        <div class="choice-label">方向 ${i+1}</div>
+        <div class="choice-text">${this._esc(d)}</div>
+      </div>
+    `).join('');
+    document.getElementById('blockDirections').classList.add('visible');
+    document.getElementById('blockDirections').scrollIntoView({behavior:'smooth',block:'center'});
+    document.getElementById('btnConfirmDir').style.display = 'none';
+  },
+
+  selectDirection(i) {
+    this.state.selectedDirection = i;
+    this.state.selectedTitle = -1;
+    this.state.outline = [];
+    document.querySelectorAll('#directionsGrid .choice-card').forEach((c,j)=>c.classList.toggle('selected',j===i));
+    document.getElementById('btnConfirmDir').style.display = 'inline-flex';
+  },
+
+  confirmDirection() {
+    if (this.state.selectedDirection < 0) return;
+    document.getElementById('btnConfirmDir').style.display = 'none';
+    this.step4Titles();
+  },
+
+  /* Step 4: Titles */
+  async step4Titles() {
+    if (this.state.selectedDirection<0) return;
+    this._clearStatus('streamStatus');
+    document.getElementById('blockTitles').classList.add('visible');
+    this._showGenProgress('titlesGrid', '正在生成标题方案…', '基于选定的创意方向，构思不同角度的标题');
+    this._showSkeletonCards('titlesGrid', 3);
+    document.getElementById('blockTitles').scrollIntoView({behavior:'smooth',block:'center'});
+
+    try {
+      const data = await this._post('/studio/titles', {
+        creative: this.state.directions[this.state.selectedDirection],
+        keyword: this._keyword(), product_info: this._productInfo(), count: this._titleCount()
+      });
+      this.state.titles = data.titles || [];
+      this.state.selectedTitle = -1;
+      this._renderTitles();
+    } catch(e) { this._status('streamStatus', e.message, 'error'); this._hideGenProgress(); }
+  },
+
+  _renderTitles() {
+    this._hideGenProgress();
+    document.getElementById('titlesGrid').innerHTML = this.state.titles.map((t,i) => `
+      <div class="choice-card ${i===this.state.selectedTitle?'selected':''}" onclick="Studio.selectTitle(${i})">
+        <div class="choice-label">方案 ${i+1}</div>
+        <div class="choice-text">${this._esc(t)}</div>
+      </div>
+    `).join('');
+    document.getElementById('blockTitles').classList.add('visible');
+    document.getElementById('blockTitles').scrollIntoView({behavior:'smooth',block:'center'});
+    document.getElementById('btnConfirmTitle').style.display = 'none';
+  },
+
+  selectTitle(i) {
+    this.state.selectedTitle = i;
+    document.querySelectorAll('#titlesGrid .choice-card').forEach((c,j)=>c.classList.toggle('selected',j===i));
+    document.getElementById('btnConfirmTitle').style.display = 'inline-flex';
+  },
+
+  confirmTitle() {
+    if (this.state.selectedTitle < 0) return;
+    document.getElementById('btnConfirmTitle').style.display = 'none';
+    this.step5Outline();
+  },
+
+  /* Step 5: Outline */
+  async step5Outline() {
+    if (this.state.selectedTitle<0) return;
+    this._clearStatus('streamStatus');
+    document.getElementById('blockOutline').classList.add('visible');
+    this._showGenProgress('outlineDisplay', '正在生成内容大纲…', 'AI 根据标题与参数规划文章结构');
+    this._showSkeletonOutline('outlineDisplay', 4);
+    document.getElementById('blockOutline').scrollIntoView({behavior:'smooth',block:'center'});
+
+    try {
+      const data = await this._post('/studio/outline', {
+        title: this.state.titles[this.state.selectedTitle],
+        keyword: this._keyword(), market: this._market(), language: this._language(),
+        word_count: this._wordCount(), tone: this._tone(), perspective: this._perspective(),
+        other_req: this._otherReq(), product_info: this._productInfo()
+      });
+      this.state.outline = data.outline || [];
+      this.state.sectionsGenerated = {};
+      this.state.fullText = '';
+      this._renderOutline();
+    } catch(e) { this._status('streamStatus', e.message, 'error'); this._hideGenProgress(); }
+  },
+
+  _renderOutline() {
+    this._hideGenProgress();
+    document.getElementById('outlineDisplay').innerHTML = this.state.outline.map((sec,i) => `
+      <div class="outline-item">
+        <div class="oi-main">${this._esc(sec['大标题'] || '第'+(i+1)+'部分')}</div>
+        <div class="oi-sub">${(sec['小标题']||[]).map(s=>'<span>'+this._esc(s)+'</span>').join('')}</div>
+      </div>
+    `).join('');
+    document.getElementById('sectionButtons').innerHTML = this.state.outline.map((_,i) =>
+      `<button class="btn btn-outline" style="font-size:0.75rem;padding:6px 14px;" onclick="Studio.step6GenerateSection(${i})">§ ${i+1}</button>`
+    ).join('');
+    document.getElementById('blockOutline').classList.add('visible');
+    document.getElementById('blockOutline').scrollIntoView({behavior:'smooth',block:'center'});
+    document.getElementById('blockBody').classList.remove('visible');
+  },
+
+  /* Step 6: Stream body */
+  async step6GenerateSection(idx) {
+    const sec = this.state.outline[idx];
+    if (!sec) return;
+
+    const output = document.getElementById('streamOutput');
+    const title = sec['大标题'] || '第'+(idx+1)+'部分';
+
+    if (!this.state.sectionsGenerated[idx]) {
+      output.innerHTML += '<h3 style="font-family:\'Lora\',serif;color:var(--accent-warm);margin:16px 0 8px;font-size:1rem;">' + this._esc(title) + '</h3>';
+    }
+
+    const spanId = 'sec-' + idx + '-content';
+    output.innerHTML += '<span id="' + spanId + '"><span class="spinner" style="width:12px;height:12px;border-width:1.5px;border-top-color:var(--accent-orange);border-left-color:var(--accent-orange);margin-right:4px;"></span> <span class="cursor"></span></span>';
+    document.getElementById('blockBody').classList.add('visible');
+    document.getElementById('blockBody').scrollIntoView({behavior:'smooth',block:'start'});
+    document.getElementById('btnExportWord').disabled = true;
+    document.getElementById('btnExportPdf').disabled = true;
+    document.getElementById('bodyHint').textContent = '正在生成第 ' + (idx+1) + ' 节…';
+    this._updateAllProgress();
+
+    try {
+      const body = JSON.stringify({
+        session_id: localStorage.getItem('boost4u_sid')||'default',
+        api_key: this._apiKey(),
+        big_title: title,
+        subheadings: sec['小标题'] || [],
+        overall_topic: this.state.titles[this.state.selectedTitle] || '',
+        context_docs: [],
+        target_words: this._sectionWords(),
+        tone: this._tone(), perspective: this._perspective(),
+        readability: this._readability(), market: this._market(),
+        language: this._language(), persona_context: this._persona()
+      });
+      const resp = await fetch('/api/studio/generate-body', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body
+      });
+      if (!resp.ok) { const e = await resp.json(); throw new Error(e.error); }
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '', text = '';
+      const el = output.querySelector('#' + spanId);
+      if (!el) throw new Error('output lost');
+
+      let streamDone = false;
+      while (!streamDone) {
+        const {done, value} = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, {stream:true});
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+        for (const line of lines) {
+          const t = line.trim();
+          if (!t.startsWith('data:')) continue;
+          const p = t.slice(5).trimStart();
+          if (p === '[DONE]') { streamDone = true; break; }
+          try {
+            const j = JSON.parse(p);
+            if (j.error) throw new Error(j.error);
+            if (j.token) { text += j.token; el.innerHTML = this._esc(text); output.scrollTop = output.scrollHeight; }
+          } catch(e) { if (!e.message.includes('JSON')) throw e; }
+        }
+      }
+      if (!text.trim()) throw new Error('服务端未返回正文内容，请重新生成');
+      el.innerHTML = this._esc(text);
+      this.state.sectionsGenerated[idx] = text;
+      this._rebuildFullText();
+      document.getElementById('btnExportWord').disabled = false;
+      document.getElementById('btnExportPdf').disabled = false;
+      this._updateAllProgress();
+    } catch(e) {
+      this._status('streamStatus', e.message, 'error');
+      const el = output.querySelector('#' + spanId);
+      if (el) el.innerHTML = '<em style="color:var(--error);">生成失败: ' + this._esc(e.message) + '</em>';
+    }
+  },
+
+  _updateAllProgress() {
+    const done = Object.keys(this.state.sectionsGenerated).length;
+    const total = this.state.outline.length;
+    if (total > 1) {
+      document.getElementById('bodyHint').innerHTML =
+        (done === total
+          ? '<span class="sp-done">全部 ' + total + ' 节已完成</span>'
+          : '已完成 <span class="sp-done">' + done + '</span> / <span class="sp-total">' + total + '</span> 节');
+    } else if (done === total) {
+      document.getElementById('bodyHint').textContent = '正文已生成';
+    }
+    this._updateWordCount();
+  },
+
+  async step6GenerateAll() {
+    if (!this.state.outline.length) return;
+    this.state.fullText = '';
+    this.state.sectionsGenerated = {};
+    document.getElementById('streamOutput').innerHTML = '';
+    this._clearStatus('streamStatus');
+    const total = this.state.outline.length;
+    document.getElementById('bodyHint').innerHTML = '准备生成 <span class="sp-total">' + total + '</span> 节…';
+    for (let i = 0; i < total; i++) {
+      await this.step6GenerateSection(i);
+    }
+  },
+
+  _rebuildFullText() {
+    const parts = [];
+    const title = this.state.titles[this.state.selectedTitle] || '';
+    if (title) parts.push('# ' + title + '\n');
+    for (let i = 0; i < this.state.outline.length; i++) {
+      const sec = this.state.outline[i];
+      parts.push('## ' + (sec['大标题'] || '第'+(i+1)+'部分'));
+      if (this.state.sectionsGenerated[i]) parts.push(this.state.sectionsGenerated[i]);
+    }
+    this.state.fullText = parts.join('\n\n');
+  },
+
+  _updateWordCount() {
+    document.getElementById('wordCountLabel').textContent = '约 ' + this.state.fullText.replace(/\s/g,'').length + ' 字';
+  },
+
+  /* Export */
+  async exportWord() {
+    const btn = document.getElementById('btnExportWord');
+    this._btnLoading(btn, true, '导出中…');
+    try {
+      const title = this.state.titles[this.state.selectedTitle] || '未命名文章';
+      const data = await this._post('/studio/export-docx', {title, markdown:this.state.fullText});
+      this._download(data.file, data.filename, data.mime);
+    } catch(e) { alert('导出失败: '+e.message); }
+    this._btnLoading(btn, false);
+  },
+
+  async exportPdf() {
+    const btn = document.getElementById('btnExportPdf');
+    this._btnLoading(btn, true, '导出中…');
+    try {
+      const title = this.state.titles[this.state.selectedTitle] || '未命名文章';
+      const data = await this._post('/studio/export-pdf', {title, markdown:this.state.fullText});
+      this._download(data.file, data.filename, data.mime);
+    } catch(e) { alert('导出失败: '+e.message); }
+    this._btnLoading(btn, false);
+  },
+
+  _download(b64, filename, mime) {
+    const a = document.createElement('a');
+    a.href = 'data:' + mime + ';base64,' + b64;
+    a.download = filename;
+    a.click();
+  },
+
+  _esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+};
+
+/* Init */
+(function() {
+  document.getElementById('paramMode').addEventListener('change', function() {
+    document.getElementById('productInfoFields').style.display = this.value === 'product' ? 'block' : 'none';
+  });
+  window.Studio = Studio;
+  Studio.loadConfig();
+})();
+</script>
+</body>
+</html>

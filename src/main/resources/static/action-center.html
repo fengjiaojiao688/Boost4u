@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>分发决策 — Boost4u</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-base:        #ECE9E0;
+  --bg-raised:      #F5F3EC;
+  --bg-overlay:     #FDFCF8;
+  --bg-inverted:    #141413;
+  --text-primary:   #141413;
+  --text-secondary: #6B6860;
+  --text-muted:     #B0AEA5;
+  --text-inverted:  #FAF9F5;
+  --border-default: #D8D5CC;
+  --border-subtle:  #E8E6DC;
+  --accent-orange:  #D97757;
+  --accent-warm:    #C96442;
+  --accent-blue:    #6A9BCC;
+  --accent-green:   #788C5D;
+  --accent-sand:    #C4B99A;
+  --success:        #6B8F47;
+  --warning:        #C9943A;
+  --error:          #C0453A;
+  --shadow-card:    0 2px 12px rgba(20,20,19,0.07);
+  --shadow-elevated: 0 8px 32px rgba(20,20,19,0.08);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Poppins', 'Arial', sans-serif;
+  background-color: var(--bg-base);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.55;
+}
+
+a { color: inherit; text-decoration: none; }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 clamp(24px, 5vw, 64px); }
+
+/* NAV */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(236, 233, 224, 0.88);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.nav-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  max-width: 1200px; margin: 0 auto;
+  padding: 14px clamp(24px, 5vw, 64px);
+}
+.nav-logo { font-family: 'Lora', serif; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+.nav-logo span { color: var(--accent-orange); }
+.nav-links { display: flex; gap: 2rem; align-items: center; }
+.nav-links a { font-size: 0.85rem; font-weight: 500; color: var(--text-secondary); transition: color 0.2s; }
+.nav-links a:hover, .nav-links a.active { color: var(--accent-warm); }
+
+/* PAGE HEADER */
+.page-header {
+  background: var(--bg-inverted);
+  padding: clamp(40px, 6vw, 72px) clamp(24px, 5vw, 64px);
+  text-align: center; position: relative; overflow: hidden;
+}
+.page-header::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(120,140,93,0.08) 0%, transparent 60%);
+  pointer-events: none;
+}
+.page-header .ws-badge {
+  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px;
+  background: rgba(255,255,255,0.08); border-radius: 999px; padding: 5px 18px;
+  font-size: 0.72rem; font-weight: 500; color: var(--text-muted);
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.page-header .ws-badge::before {
+  content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent-green);
+}
+.page-header h1 {
+  font-family: 'Lora', 'Georgia', serif; font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 600; color: var(--text-inverted); letter-spacing: -0.01em;
+  margin-bottom: 8px; position: relative; z-index: 1;
+}
+.page-header p {
+  font-size: 0.92rem; color: #9D9A91; max-width: 560px; margin: 0 auto;
+  position: relative; z-index: 1;
+}
+
+/* CONFIG BAR */
+.config-bar {
+  display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;
+  padding: 20px 0; margin-bottom: 8px;
+}
+.config-bar .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 140px; }
+.config-bar .field label {
+  font-size: 0.68rem; font-weight: 600; color: var(--text-secondary);
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.config-bar .field input {
+  font-family: 'Poppins', sans-serif; font-size: 0.85rem;
+  background: var(--bg-overlay); border: 1px solid var(--border-default);
+  border-radius: 8px; padding: 9px 12px; color: var(--text-primary);
+  transition: border-color 0.2s; outline: none;
+}
+.config-bar .field input:focus { border-color: var(--accent-green); }
+.config-bar .field input::placeholder { color: var(--text-muted); }
+.config-bar .btn-save {
+  background: var(--bg-inverted); color: var(--text-inverted);
+  border: none; border-radius: 8px; padding: 10px 20px;
+  font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 0.82rem;
+  cursor: pointer; transition: all 0.2s var(--ease); white-space: nowrap;
+}
+.config-bar .btn-save:hover { opacity: 0.85; transform: translateY(-1px); }
+.config-bar .btn-save.saved { background: var(--accent-green); }
+
+/* WORKFLOW */
+.workflow { padding-bottom: 80px; }
+
+.step-block {
+  background: var(--bg-raised); border: 1px solid var(--border-subtle);
+  border-radius: 16px; padding: clamp(20px, 3vw, 32px);
+  margin-bottom: 20px; box-shadow: var(--shadow-card);
+}
+.step-header {
+  display: flex; align-items: center; gap: 16px; margin-bottom: 16px;
+}
+.step-num {
+  font-family: 'Lora', serif; font-size: 1.6rem; font-weight: 700;
+  color: var(--accent-green); flex-shrink: 0; min-width: 36px;
+}
+.step-header h3 {
+  font-family: 'Lora', 'Georgia', serif; font-size: 1.15rem; font-weight: 600;
+}
+
+/* TABS */
+.tab-bar { display: flex; gap: 0; margin-bottom: 24px; }
+.tab-btn {
+  flex: 1; padding: 12px 20px; background: var(--bg-raised);
+  border: 1px solid var(--border-subtle); font-weight: 600; font-size: 0.85rem;
+  cursor: pointer; color: var(--text-secondary); transition: all 0.2s;
+  font-family: 'Poppins', sans-serif;
+}
+.tab-btn:first-child { border-radius: 12px 0 0 12px; }
+.tab-btn:last-child { border-radius: 0 12px 12px 0; }
+.tab-btn.active { color: var(--accent-green); border-bottom: 2px solid var(--accent-green); }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--accent-green); color: #fff;
+  border: none; border-radius: 8px; padding: 10px 24px;
+  font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 0.85rem;
+  cursor: pointer; transition: all 0.2s var(--ease); white-space: nowrap;
+}
+.btn:hover { filter: brightness(0.9); transform: translateY(-1px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn-dark {
+  background: var(--bg-inverted); color: var(--text-inverted);
+  padding: 14px 32px; font-size: 0.9rem; border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(20,20,19,0.15);
+}
+.btn-dark:hover { opacity: 0.85; }
+
+/* PHASE CARDS */
+.phase-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 16px 0; }
+.phase-card { background: var(--bg-overlay); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 20px; }
+.phase-card .phase-num { font-family: 'Lora', serif; font-size: 1.4rem; font-weight: 600; color: var(--accent-green); margin-bottom: 4px; }
+.phase-card h4 { font-size: 0.88rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
+.phase-card p { font-size: 0.76rem; color: var(--text-secondary); line-height: 1.6; }
+.phase-card .cost { display: inline-block; margin-top: 8px; font-size: 0.68rem; font-weight: 500; padding: 2px 10px; border-radius: 999px; }
+.phase-card .cost.free { background: rgba(107,143,71,0.1); color: var(--success); }
+.phase-card .cost.api { background: rgba(201,148,58,0.1); color: var(--warning); }
+
+/* PLATFORM CLOUD */
+.platform-cloud { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.platform-chip { background: var(--bg-overlay); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 6px 14px; font-size: 0.75rem; font-weight: 500; color: var(--text-secondary); }
+
+/* AGENT GRID */
+.agent-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 16px 0; }
+.agent-card { background: var(--bg-overlay); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 20px; text-align: center; }
+.agent-card .agent-icon { font-size: 1.8rem; margin-bottom: 8px; }
+.agent-card .agent-name { font-family: 'Lora', serif; font-size: 0.9rem; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+.agent-card .agent-role { font-size: 0.7rem; color: var(--accent-green); font-weight: 500; margin-bottom: 8px; }
+.agent-card .agent-dims { font-size: 0.7rem; color: var(--text-secondary); line-height: 1.6; }
+
+/* JUDGE CARD */
+.judge-card {
+  background: var(--bg-inverted); border-radius: 16px; padding: clamp(24px, 4vw, 36px);
+  margin: 16px 0; color: var(--text-inverted); position: relative; overflow: hidden;
+}
+.judge-card::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(ellipse 50% 40% at 30% 50%, rgba(120,140,93,0.1) 0%, transparent 60%);
+  pointer-events: none;
+}
+.judge-card h3 { font-family: 'Lora', 'Georgia', serif; font-size: 1.2rem; font-weight: 600; margin-bottom: 4px; position: relative; z-index: 1; }
+.judge-card .judge-label { font-size: 0.7rem; color: var(--accent-green); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; position: relative; z-index: 1; }
+.judge-card p { font-size: 0.85rem; color: #9D9A91; line-height: 1.7; position: relative; z-index: 1; }
+.judge-rules { display: flex; gap: 16px; margin-top: 14px; flex-wrap: wrap; position: relative; z-index: 1; }
+.judge-rule { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--text-muted); background: rgba(255,255,255,0.05); border-radius: 8px; padding: 8px 14px; }
+
+/* RADAR */
+.radar-placeholder {
+  background: var(--bg-overlay); border: 1px solid var(--border-subtle); border-radius: 14px;
+  padding: 28px; text-align: center; margin: 16px 0;
+}
+.radar-placeholder .radar-label { font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: var(--text-muted); }
+
+/* COMPLEMENT */
+.complement-note {
+  background: var(--bg-raised); border: 1px solid var(--border-subtle); border-radius: 14px;
+  padding: 20px; margin: 16px 0; display: flex; gap: 14px; align-items: flex-start;
+}
+.complement-note .cn-icon { font-size: 1.4rem; flex-shrink: 0; }
+.complement-note .cn-text strong { display: block; font-size: 0.85rem; color: var(--text-primary); margin-bottom: 4px; }
+.complement-note .cn-text span { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6; }
+
+/* OUTPUT SCHEMA */
+.schema-block {
+  background: var(--bg-overlay); border: 1px solid var(--border-subtle);
+  border-radius: 10px; padding: 18px; font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem; color: var(--text-primary); line-height: 1.9;
+}
+
+/* STATUS */
+.status-msg {
+  font-size: 0.8rem; padding: 8px 14px; border-radius: 8px; margin-top: 8px;
+  display: none;
+}
+.status-msg.error   { display: block; background: rgba(192,69,58,0.1); color: var(--error); }
+.status-msg.success { display: block; background: rgba(107,143,71,0.1); color: var(--success); }
+.status-msg.info    { display: block; background: rgba(106,155,204,0.1); color: var(--accent-blue); }
+
+.spinner {
+  display: inline-block; width: 14px; height: 14px;
+  border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+  border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+textarea {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.82rem;
+  background: var(--bg-overlay); border: 1px solid var(--border-default);
+  border-radius: 10px; padding: 12px; color: var(--text-primary);
+  outline: none; transition: border-color 0.2s; resize: vertical;
+}
+textarea:focus { border-color: var(--accent-green); }
+
+.result-table { overflow-x: auto; }
+
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .phase-grid, .agent-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">boost<span>4</span>u</a>
+    <div class="nav-links">
+      <a href="index.html">总览</a>
+      <a href="content-studio.html">品牌撰稿</a>
+      <a href="brand-intelligence.html">品牌可见度</a>
+      <a href="content-insight.html">内容策略</a>
+      <a href="action-center.html" class="active">分发决策</a>
+    </div>
+  </div>
+</nav>
+
+<header class="page-header">
+  <div class="ws-badge">分发决策引擎</div>
+  <h1>智能分发与内容评审</h1>
+  <p>自动识别 30+ 主流内容分发平台，四位专家同步评审内容质量，首席评审官综合裁决，为每一篇内容匹配最优分发路径</p>
+</header>
+
+<div class="container workflow">
+
+  <!-- CONFIG BAR -->
+  <div class="config-bar" id="configBar">
+    <div class="field" style="min-width:100px;">
+      <label>AI 服务授权</label>
+      <div style="display:flex;align-items:center;gap:8px;padding:9px 0;">
+        <span id="keyIndicator" style="font-size:0.78rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;">加载中…</span>
+        <a href="login.html" style="font-size:0.72rem;color:var(--accent-warm);font-weight:500;white-space:nowrap;">修改</a>
+      </div>
+    </div>
+    <div class="field">
+      <label>品牌名称</label>
+      <input type="text" id="cfgBrand" placeholder="输入品牌名称">
+    </div>
+    <div class="field">
+      <label>垂直领域</label>
+      <input type="text" id="cfgNiche" placeholder="输入所属品类">
+    </div>
+    <button class="btn-save" id="btnSaveCfg" onclick="Action.saveConfig()">保存配置</button>
+  </div>
+  <div class="status-msg" id="cfgStatus"></div>
+
+  <!-- TABS -->
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tabChannels" onclick="Action.switchTab('channels')">渠道智能推荐</button>
+    <button class="tab-btn" id="tabDebate" onclick="Action.switchTab('debate')">内容质量评审</button>
+  </div>
+
+  <!-- D1: Channel Recommendations -->
+  <div id="panelChannels">
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num">01</div>
+        <h3>智能渠道识别</h3>
+      </div>
+      <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:16px;line-height:1.7;">
+        自动从搜索结果中识别品牌可进驻的分发平台，覆盖 30+ 主流渠道，并根据品牌定位为每个平台生成专属内容适配建议。
+      </p>
+
+      <div class="phase-grid">
+        <div class="phase-card">
+          <div class="phase-num">第一步</div>
+          <h4>平台自动识别</h4>
+          <p>内置 30+ 主流内容平台识别能力，覆盖知乎、小红书、LinkedIn、Reddit、Medium 等国内外渠道，自动匹配品牌可进驻的分发阵地。</p>
+          <div class="cost free">毫秒级响应</div>
+        </div>
+        <div class="phase-card">
+          <div class="phase-num">第二步</div>
+          <h4>新兴渠道发现</h4>
+          <p>对未收录的新兴平台或垂直社区，自动推理其类型与受众特征，确保不遗漏任何潜在分发机会。</p>
+          <div class="cost api">智能识别</div>
+        </div>
+        <div class="phase-card">
+          <div class="phase-num">第三步</div>
+          <h4>内容适配策略</h4>
+          <p>为每个识别出的平台生成专属运营建议：内容体裁、语气风格、标签策略、发布优先级、受众匹配度分析。</p>
+          <div class="cost api">按平台定制</div>
+        </div>
+      </div>
+
+      <div class="platform-cloud">
+        <span class="platform-chip">Reddit</span><span class="platform-chip">Medium</span>
+        <span class="platform-chip">TechCrunch</span><span class="platform-chip">知乎</span>
+        <span class="platform-chip">小红书</span><span class="platform-chip">LinkedIn</span>
+        <span class="platform-chip">Quora</span><span class="platform-chip">Product Hunt</span>
+        <span class="platform-chip">Hacker News</span><span class="platform-chip">36氪</span>
+        <span class="platform-chip">少数派</span><span class="platform-chip">B站</span>
+        <span class="platform-chip">即刻</span><span class="platform-chip">掘金</span>
+        <span class="platform-chip">+ 20 更多</span>
+      </div>
+
+      <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:8px;">粘贴搜索结果中的来源链接（每行一个），或留空自动从品牌分析结果中加载。</p>
+      <textarea id="chSources" rows="4" placeholder="https://zhihu.com/...&#10;https://xiaohongshu.com/...&#10;https://reddit.com/r/..." style="width:100%;margin-bottom:12px;"></textarea>
+      <button class="btn" id="btnChannels" onclick="Action.runChannels()" style="box-shadow:0 4px 12px rgba(120,140,93,0.3);">开始渠道分析 →</button>
+      <div class="status-msg" id="chStatus"></div>
+      <div id="chProgress" style="font-size:0.78rem;color:var(--text-muted);margin-top:10px;"></div>
+      <div id="chResults" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <!-- D2: A/B Debate -->
+  <div id="panelDebate" style="display:none;">
+    <!-- Architecture Overview -->
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num">02</div>
+        <h3>四位专家同步评审</h3>
+      </div>
+      <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:16px;line-height:1.7;">
+        四位不同领域的评审专家同时审阅内容，各自从专业视角独立打分。首席评审官综合各方意见做出最终裁决，同时提取落选版本的改进亮点，确保评审结论全面、可追溯。
+      </p>
+
+      <div class="agent-grid">
+        <div class="agent-card">
+          <div class="agent-icon">&#128269;</div>
+          <div class="agent-name">搜索可见性</div>
+          <div class="agent-role">搜索排名与曝光分析</div>
+          <div class="agent-dims">关键词布局 · 标题吸引力<br>搜索排名潜力 · 内容可发现性</div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-icon">&#128214;</div>
+          <div class="agent-name">读者体验</div>
+          <div class="agent-role">阅读体验与共鸣度</div>
+          <div class="agent-dims">阅读流畅度 · 情感共鸣<br>行文节奏 · 信息层次清晰度</div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-icon">&#127980;</div>
+          <div class="agent-name">品牌一致性</div>
+          <div class="agent-role">品牌调性把控</div>
+          <div class="agent-dims">语气调性一致性<br>卖点覆盖度 · 品牌规范符合度</div>
+        </div>
+        <div class="agent-card">
+          <div class="agent-icon">&#9878;&#65039;</div>
+          <div class="agent-name">竞争差异</div>
+          <div class="agent-role">竞争优势分析</div>
+          <div class="agent-dims">差异化程度 · 竞品表达对比<br>独特价值主张强度</div>
+        </div>
+      </div>
+
+      <div class="radar-placeholder">
+        <div class="radar-label">← 四维对比图：A/B 版本 × 四位专家评分 →</div>
+        <div style="display:flex;justify-content:center;gap:48px;margin-top:10px;">
+          <div style="text-align:center;"><div style="width:14px;height:14px;border-radius:50%;background:var(--accent-orange);margin:0 auto 4px;"></div><span style="font-size:0.75rem;color:var(--text-secondary);">版本 A</span></div>
+          <div style="text-align:center;"><div style="width:14px;height:14px;border-radius:50%;background:var(--accent-blue);margin:0 auto 4px;"></div><span style="font-size:0.75rem;color:var(--text-secondary);">版本 B</span></div>
+        </div>
+      </div>
+
+      <div class="judge-card">
+        <h3>首席评审官 · 综合裁决</h3>
+        <div class="judge-label">综合四位专家意见，做出最终评审</div>
+        <p>首席评审官综合至少两位专家的评审意见进行裁决，不仅判定优胜版本，同时提取另一版本的亮点与可取之处，确保每一轮评审都有明确的改进方向。</p>
+        <div class="judge-rules">
+          <div class="judge-rule">综合至少两位专家观点</div>
+          <div class="judge-rule">宣布优胜版本 + 评审理由</div>
+          <div class="judge-rule">提取落选版本亮点</div>
+          <div class="judge-rule">每版本 0-100 分评分</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Debate Input -->
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num">03</div>
+        <h3>提交内容版本</h3>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+        <div>
+          <label style="font-size:0.78rem;font-weight:600;color:var(--text-primary);display:block;margin-bottom:4px;">版本 A</label>
+          <input id="dbTitleA" placeholder="标题 A" style="width:100%;padding:8px 12px;border:1px solid var(--border-default);border-radius:8px;font-size:0.82rem;background:var(--bg-overlay);margin-bottom:8px;font-family:'Poppins',sans-serif;outline:none;">
+          <textarea id="dbBodyA" rows="8" placeholder="粘贴版本 A 正文…" style="width:100%;"></textarea>
+        </div>
+        <div>
+          <label style="font-size:0.78rem;font-weight:600;color:var(--text-primary);display:block;margin-bottom:4px;">版本 B</label>
+          <input id="dbTitleB" placeholder="标题 B" style="width:100%;padding:8px 12px;border:1px solid var(--border-default);border-radius:8px;font-size:0.82rem;background:var(--bg-overlay);margin-bottom:8px;font-family:'Poppins',sans-serif;outline:none;">
+          <textarea id="dbBodyB" rows="8" placeholder="粘贴版本 B 正文…" style="width:100%;"></textarea>
+        </div>
+      </div>
+
+      <button class="btn btn-dark" id="btnDebate" onclick="Action.runDebate()">四位专家同步评审 · 首席评审官裁决</button>
+      <div class="status-msg" id="dbStatus"></div>
+      <div id="dbProgress" style="font-size:0.78rem;color:var(--text-muted);margin-top:10px;"></div>
+      <div id="dbResults" style="margin-top:14px;"></div>
+    </div>
+
+    <!-- Output Format -->
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num"></div>
+        <h3>评审输出内容</h3>
+      </div>
+      <div class="schema-block">
+        评分：0-100 分综合评价<br>
+        亮点：内容的核心优势与突出表现<br>
+        不足：需要改进的具体方面<br>
+        裁定：A 版本更优 / B 版本更优 / 两者持平<br>
+        建议：一句话改进方向
+      </div>
+    </div>
+
+    <!-- Architecture Note -->
+    <div class="complement-note">
+      <div class="cn-icon">&#128161;</div>
+      <div class="cn-text">
+        <strong>业务应用与技术架构互补</strong>
+        <span>内容评审模块的专家评审机制直接服务于日常运营决策，关注评审结果的可解释性和可操作性。底层编排引擎提供通用的流程调度能力，确保评审流程的稳定性和可扩展性。两者分别面向业务场景与技术支撑，协同运作。</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="/static/app.js"></script>
+<script>
+const Action = (() => {
+  const API = Boost4u.API, UI = Boost4u.UI;
+  let currentTab = 'channels';
+  let currentMode = 'live';
+
+  function _apiKey() { return ''; }
+  function _brand() { return document.getElementById('cfgBrand').value.trim(); }
+  function _niche() { return document.getElementById('cfgNiche').value.trim(); }
+  function _esc(value) { return String(value == null ? '' : value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function _items(value) { return Array.isArray(value) ? value.filter(Boolean) : value ? [value] : []; }
+  function _list(value, label) {
+    const items = _items(value);
+    return items.length ? '<div style="margin-top:6px;font-size:0.72rem;color:var(--text-secondary);"><strong>' + label + '：</strong>' + items.map(_esc).join('；') + '</div>' : '';
+  }
+  function _seconds(ms) { return ms > 0 ? (ms / 1000).toFixed(1) + ' 秒' : '—'; }
+
+  function _status(elId, msg, type) {
+    const el = document.getElementById(elId);
+    el.textContent = msg; el.className = 'status-msg ' + type;
+  }
+
+  /* Config */
+  async function saveConfig() {
+    const btn = document.getElementById('btnSaveCfg');
+    btn.disabled = true; btn.textContent = '保存中…';
+    try {
+      await API.saveConfig({ brand: _brand(), niche: _niche() });
+      btn.classList.add('saved'); btn.textContent = '已保存';
+      _status('cfgStatus', '配置已保存', 'success');
+      setTimeout(() => { btn.classList.remove('saved'); btn.textContent = '保存配置'; }, 2000);
+    } catch(e) { _status('cfgStatus', e.message, 'error'); btn.textContent = '保存配置'; }
+    btn.disabled = false;
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.getElementById('panelChannels').style.display = tab === 'channels' ? 'block' : 'none';
+    document.getElementById('panelDebate').style.display = tab === 'debate' ? 'block' : 'none';
+    document.getElementById('tabChannels').classList.toggle('active', tab === 'channels');
+    document.getElementById('tabDebate').classList.toggle('active', tab === 'debate');
+  }
+
+  /* D1: Channels */
+  async function runChannels() {
+    const btn = document.getElementById('btnChannels');
+    UI.setLoading(btn, true, '分析中…');
+    document.getElementById('chProgress').textContent = '域名智能匹配 · 未知平台识别分类 · 内容适配建议生成';
+    _status('chStatus', '', '');
+
+    try {
+      const rawSources = document.getElementById('chSources').value.trim();
+      let sources = [];
+      if (rawSources) {
+        sources = rawSources.split('\n').filter(Boolean).map(url => ({ url: url.trim(), title: '' }));
+      }
+
+      const data = await API.classifyChannels({ brand: _brand(), niche: _niche(), sources });
+      document.getElementById('chProgress').textContent = '识别出 ' + (data.channels||[]).length + ' 个分发平台';
+
+      const priorityColors = { '高': 'var(--success)', '中': 'var(--warning)', '低': 'var(--text-muted)' };
+      document.getElementById('chResults').innerHTML = (data.channels||[]).map(c =>
+        '<div style="margin-bottom:12px;padding:16px;background:var(--bg-overlay);border:1px solid var(--border-subtle);border-radius:12px;">' +
+        '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">' +
+        '<strong style="font-size:0.9rem;color:var(--text-primary);">' + (c.platform||'').replace(/&/g,'&amp;') + '</strong>' +
+        '<span style="font-size:0.68rem;font-weight:600;padding:2px 10px;border-radius:999px;color:' + (priorityColors[c.priority]||'var(--text-muted)') + ';background:var(--bg-base);">' + (c.priority||'') + '优先级</span></div>' +
+        '<p style="font-size:0.78rem;color:var(--text-secondary);line-height:1.6;margin-bottom:6px;"><strong>为什么：</strong>' + (c.why||'').replace(/&/g,'&amp;') + '</p>' +
+        '<p style="font-size:0.78rem;color:var(--text-secondary);line-height:1.6;margin-bottom:6px;"><strong>内容建议：</strong>' + (c.content_tips||'').replace(/&/g,'&amp;') + '</p>' +
+        '<p style="font-size:0.78rem;color:var(--text-secondary);line-height:1.6;"><strong>受众契合：</strong>' + (c.audience_fit||'').replace(/&/g,'&amp;') + '</p>' +
+        (c.url_examples && c.url_examples.length ? '<div style="margin-top:8px;font-size:0.7rem;color:var(--text-muted);">示例: ' + c.url_examples.slice(0,2).join(' · ').replace(/&/g,'&amp;') + '</div>' : '') +
+        '</div>'
+      ).join('');
+
+    } catch(e) { _status('chStatus', e.message, 'error'); }
+    UI.setLoading(btn, false);
+  }
+
+  /* D2: Debate */
+  async function runDebate() {
+    const titleA = document.getElementById('dbTitleA').value.trim();
+    const bodyA = document.getElementById('dbBodyA').value.trim();
+    const titleB = document.getElementById('dbTitleB').value.trim();
+    const bodyB = document.getElementById('dbBodyB').value.trim();
+
+    if (!bodyA || !bodyB) { _status('dbStatus', '请填写两个版本的正文', 'error'); return; }
+
+    const btn = document.getElementById('btnDebate');
+    UI.setLoading(btn, true, '四位专家并发评审中…');
+    document.getElementById('dbProgress').textContent = currentMode === 'demo'
+      ? 'Demo 模式：生成演示评审数据，不调用真实 Agent…'
+      : '第一阶段：搜索可见性 · 读者体验 · 品牌一致性 · 竞争差异 并发评审中；随后由首席评审官裁决…';
+    _status('dbStatus', '', '');
+
+    try {
+      const data = await API.runDebate({
+        a: { article_id: 'vA', title: titleA || '版本 A', full_text: bodyA },
+        b: { article_id: 'vB', title: titleB || '版本 B', full_text: bodyB },
+      });
+
+      const winnerColor = data.final_winner === 'vA' ? 'var(--accent-orange)' : data.final_winner === 'vB' ? 'var(--accent-blue)' : 'var(--text-muted)';
+      const winnerName = data.final_winner === 'vA' ? (titleA || '版本 A') : data.final_winner === 'vB' ? (titleB || '版本 B') : '平局';
+      const execution = data.execution || {};
+      const modeLabel = data.mode === 'demo' ? 'Demo 演示 · 未调用模型' : '真实模型评审';
+      const timing = data.mode === 'demo' ? '即时演示' : '专家阶段 ' + _seconds(execution.agent_stage_ms) + ' · 首席评审 ' + _seconds(execution.judge_ms) + ' · 总耗时 ' + _seconds(execution.total_ms);
+
+      let html = '<div style="padding:20px;background:var(--bg-inverted);border-radius:14px;color:var(--text-inverted);margin-bottom:20px;">' +
+        '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px;"><div style="font-size:0.72rem;color:var(--accent-green);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">首席评审官裁决</div><div style="font-size:0.68rem;color:#9D9A91;">' + _esc(modeLabel) + '</div></div>' +
+        '<div style="font-family:\'Lora\',serif;font-size:1.4rem;font-weight:600;margin-bottom:8px;">胜出: <span style="color:' + winnerColor + ';">' + _esc(winnerName) + '</span></div>' +
+        '<div style="display:flex;gap:20px;margin-bottom:10px;font-size:0.78rem;color:#C9C5BA;"><span>版本 A：<strong>' + (data.final_score_a ?? '—') + '</strong></span><span>版本 B：<strong>' + (data.final_score_b ?? '—') + '</strong></span></div>' +
+        '<p style="font-size:0.88rem;color:#D2CEC4;line-height:1.7;">' + _esc(data.final_reasoning||'') + '</p>' +
+        (data.consensus ? '<p style="font-size:0.76rem;color:#AAA69D;line-height:1.6;margin-top:8px;"><strong>专家共识：</strong>' + _esc(data.consensus) + '</p>' : '') +
+        (data.dissent ? '<p style="font-size:0.76rem;color:#AAA69D;line-height:1.6;margin-top:4px;"><strong>主要分歧：</strong>' + _esc(data.dissent) + '</p>' : '') +
+        _list(data.revision_plan, '发布前修改') +
+        '<div style="font-size:0.68rem;color:#77746D;margin-top:10px;">' + _esc(timing) + '</div></div>';
+
+      if (data.agent_verdicts && data.agent_verdicts.length) {
+        html += '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">';
+        data.agent_verdicts.forEach(v => {
+          const a = v.version_a || { score: v.score_a, verdict: v.verdict }, b = v.version_b || { score: v.score_b, verdict: v.verdict };
+          html += '<div style="padding:16px;background:var(--bg-overlay);border:1px solid var(--border-subtle);border-radius:12px;">' +
+            '<div style="display:flex;justify-content:space-between;gap:8px;"><div style="font-family:\'Lora\',serif;font-size:1rem;font-weight:600;color:var(--text-primary);">' + _esc(v.agent_name||'') + '</div><div style="font-size:0.65rem;color:var(--text-muted);">' + (data.mode === 'demo' ? 'Demo' : _seconds(v.latency_ms)) + '</div></div>' +
+            '<div style="font-size:0.7rem;color:var(--accent-green);margin:4px 0 10px;">' + _esc(v.focus || v.dimension || '') + '</div>' +
+            '<div style="display:flex;gap:16px;margin-bottom:8px;">' +
+            '<div><div style="font-family:\'Lora\',serif;font-size:1.3rem;font-weight:600;color:var(--accent-orange);">' + (a.score ?? '—') + '</div><div style="font-size:0.65rem;color:var(--text-muted);">版本 A</div></div>' +
+            '<div><div style="font-family:\'Lora\',serif;font-size:1.3rem;font-weight:600;color:var(--accent-blue);">' + (b.score ?? '—') + '</div><div style="font-size:0.65rem;color:var(--text-muted);">版本 B</div></div></div>' +
+            '<div style="font-size:0.73rem;color:var(--text-secondary);line-height:1.55;"><strong>A：</strong>' + _esc(a.verdict||'') + '</div>' +
+            _list(a.strengths, 'A 优势') + _list(a.issues, 'A 问题') +
+            '<div style="font-size:0.73rem;color:var(--text-secondary);line-height:1.55;margin-top:8px;"><strong>B：</strong>' + _esc(b.verdict||'') + '</div>' +
+            _list(b.strengths, 'B 优势') + _list(b.issues, 'B 问题') +
+            '<div style="font-size:0.73rem;color:var(--text-primary);line-height:1.55;margin-top:10px;"><strong>对比：</strong>' + _esc(v.comparison||'') + '</div>' +
+            _list(v.actionable_advice, '建议') + '</div>';
+        });
+        html += '</div>';
+      }
+
+      document.getElementById('dbResults').innerHTML = html;
+      document.getElementById('dbProgress').textContent = data.mode === 'demo'
+        ? 'Demo 演示完成 · 未调用真实 Agent'
+        : '真实评审完成 · 四位专家并发 + 首席评审官串行裁决 · 总耗时 ' + _seconds(execution.total_ms);
+      if (data.mode === 'demo') _status('dbStatus', '当前使用 Demo 密钥，因此结果为即时演示数据；配置真实 API Key 后才会执行五次模型调用。', 'success');
+
+    } catch(e) { _status('dbStatus', e.message, 'error'); }
+    UI.setLoading(btn, false);
+  }
+
+  /* Init */
+  (async function() {
+    try {
+      const cfg = await API.loadConfig();
+      if (!cfg.api_key) { window.location.replace('login.html'); return; }
+      localStorage.setItem('boost4u_ready', '1');
+      currentMode = cfg.demo_mode ? 'demo' : 'live';
+      document.getElementById('keyIndicator').textContent = cfg.api_key || '已设置';
+      if (cfg.brand) document.getElementById('cfgBrand').value = cfg.brand;
+      if (cfg.niche) document.getElementById('cfgNiche').value = cfg.niche;
+    } catch(e) { window.location.replace('login.html'); }
+  })();
+
+  return { saveConfig, switchTab, runChannels, runDebate };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boost4u — AI 品牌内容引擎</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+/* ═══════════════════════════════════════
+   BOOST4U — Sticky Hero Wipe
+   ═══════════════════════════════════════ */
+
+:root {
+  --bg-base:        #ECE9E0;
+  --bg-raised:      #F5F3EC;
+  --bg-overlay:     #FDFCF8;
+  --bg-inverted:    #141413;
+  --text-primary:   #141413;
+  --text-secondary: #6B6860;
+  --text-muted:     #B0AEA5;
+  --text-inverted:  #FAF9F5;
+  --text-link:      #C96442;
+  --border-default: #D8D5CC;
+  --border-subtle:  #E8E6DC;
+  --border-strong:  #9B9890;
+  --accent-orange:  #D97757;
+  --accent-warm:    #C96442;
+  --accent-blue:    #6A9BCC;
+  --accent-green:   #788C5D;
+  --accent-sand:    #C4B99A;
+  --success:        #6B8F47;
+  --warning:        #C9943A;
+  --error:          #C0453A;
+  --shadow-card:    0 2px 12px rgba(20,20,19,0.07);
+  --shadow-elevated: 0 8px 32px rgba(20,20,19,0.08);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-gentle: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: auto; }
+
+body {
+  font-family: 'Poppins', 'Arial', sans-serif;
+  background: var(--bg-inverted);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.55;
+}
+
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+
+/* ═══════ NAV ═══════ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition: background 0.4s var(--ease), border-color 0.4s var(--ease);
+}
+nav.scrolled {
+  background: rgba(236, 233, 224, 0.88);
+  backdrop-filter: blur(16px);
+  border-bottom-color: var(--border-subtle);
+}
+.nav-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  max-width: 1200px; margin: 0 auto;
+  padding: 14px clamp(24px, 5vw, 64px);
+}
+.nav-logo { font-family: 'Lora', serif; font-size: 1.25rem; font-weight: 700; color: var(--text-inverted); letter-spacing: -0.01em; transition: color 0.4s var(--ease); }
+nav.scrolled .nav-logo { color: var(--text-primary); }
+.nav-logo span { color: var(--accent-orange); }
+.nav-links { display: flex; gap: 2rem; align-items: center; }
+.nav-links a { font-size: 0.85rem; font-weight: 500; color: #9D9A91; transition: color 0.2s; cursor: pointer; }
+nav.scrolled .nav-links a { color: var(--text-secondary); }
+.nav-links a:hover, .nav-links a.active { color: var(--accent-orange); }
+nav.scrolled .nav-links a:hover, nav.scrolled .nav-links a.active { color: var(--accent-warm); }
+.nav-cta {
+  background: rgba(255,255,255,0.12); color: var(--text-inverted);
+  border: none; border-radius: 8px; padding: 8px 20px;
+  font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 0.85rem;
+  cursor: pointer; transition: all 0.2s var(--ease);
+}
+nav.scrolled .nav-cta { background: var(--bg-inverted); }
+.nav-cta:hover { background: #2a2926; transform: translateY(-1px); }
+
+/* ═══════ HERO — sticky, narrows on scroll ═══════ */
+.hero {
+  position: sticky; top: 0; z-index: 1;
+  height: 100vh; min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; overflow: hidden;
+  background: var(--bg-inverted);
+  margin: 0;
+  border-radius: 0;
+  will-change: margin, border-radius;
+}
+#hero-canvas {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0;
+}
+.hero-content {
+  position: relative; z-index: 1;
+  max-width: 720px; width: 100%;
+  padding: 0 clamp(24px, 5vw, 64px);
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 24px;
+  background: rgba(255,255,255,0.08); border-radius: 999px; padding: 6px 20px;
+  font-size: 0.75rem; font-weight: 500; color: var(--text-muted);
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.hero-badge::before {
+  content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent-orange); box-shadow: 0 0 10px rgba(217,119,87,0.6);
+}
+.hero h1 {
+  font-family: 'Lora', 'Georgia', serif; font-size: clamp(2.2rem, 5vw, 3.8rem);
+  font-weight: 600; color: var(--text-inverted); letter-spacing: -0.02em;
+  line-height: 1.15; margin-bottom: 16px;
+}
+.hero h1 em { font-style: italic; color: var(--accent-orange); }
+.hero p {
+  font-size: 1.05rem; color: #9D9A91; max-width: 560px; margin: 0 auto 36px;
+  line-height: 1.7; font-weight: 400;
+}
+.hero-stats {
+  display: flex; gap: clamp(20px, 4vw, 56px); justify-content: center; flex-wrap: wrap;
+}
+.hero-stat-value {
+  font-family: 'Lora', serif; font-size: 2.2rem; font-weight: 600; color: var(--text-inverted);
+}
+.hero-stat-label {
+  font-size: 0.75rem; color: var(--text-secondary); font-weight: 500; margin-top: 4px;
+}
+.hero-scroll-hint {
+  position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 1;
+}
+.hero-scroll-hint .mouse {
+  width: 22px; height: 34px; border-radius: 11px;
+  border: 2px solid rgba(176,174,165,0.5); position: relative;
+}
+.hero-scroll-hint .mouse::after {
+  content: ''; position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+  width: 3px; height: 8px; border-radius: 2px;
+  background: var(--accent-orange);
+  animation: scrollWheel 1.8s ease-in-out infinite;
+}
+.hero-scroll-hint span {
+  font-size: 0.65rem; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase;
+}
+@keyframes scrollWheel {
+  0% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  50% { opacity: 0.3; transform: translateX(-50%) translateY(8px); }
+  100% { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* ═══════ CONTENT WRAPPER — covers hero on scroll ═══════ */
+.content-wrapper {
+  position: relative; z-index: 2;
+  background: var(--bg-base);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 clamp(24px, 5vw, 64px);
+}
+
+/* ═══════ SECTION HEADER ═══════ */
+.section-header { margin-bottom: 40px; padding-top: 72px; }
+.section-header h2 {
+  font-family: 'Lora', 'Georgia', serif; font-size: 1.75rem; font-weight: 600;
+  color: var(--text-primary); letter-spacing: -0.01em; margin-bottom: 8px;
+}
+.section-header p {
+  font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6; max-width: 560px;
+}
+
+/* ═══════ MODULE CARDS GRID ═══════ */
+.modules-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  margin-bottom: 80px;
+}
+.module-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px; padding: clamp(24px, 3vw, 40px);
+  box-shadow: var(--shadow-card);
+  cursor: pointer; transition: all 0.35s var(--ease);
+  position: relative; overflow: hidden;
+}
+.module-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-elevated);
+  border-color: var(--border-default);
+}
+.module-card-inner { display: flex; gap: 24px; align-items: flex-start; }
+.module-card-icon { width: 80px; height: 80px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.module-card-icon img { width: 100%; height: 100%; object-fit: contain; }
+.module-card-content { flex: 1; }
+.module-card-content h3 {
+  font-family: 'Lora', 'Georgia', serif; font-size: 1.3rem;
+  font-weight: 600; color: var(--text-primary);
+  letter-spacing: -0.01em; margin-bottom: 4px;
+}
+.module-card-tag {
+  display: inline-block; font-size: 0.7rem; font-weight: 600;
+  color: var(--accent-warm); text-transform: uppercase;
+  letter-spacing: 0.06em; margin-bottom: 12px;
+}
+.module-card-content p {
+  font-size: 0.88rem; color: var(--text-secondary);
+  line-height: 1.7; margin-bottom: 16px;
+}
+.module-features { display: flex; flex-wrap: wrap; gap: 8px; }
+.module-feature-pill {
+  display: inline-block; background: rgba(217,119,87,0.08);
+  color: var(--accent-warm); border-radius: 6px;
+  padding: 4px 12px; font-size: 0.73rem; font-weight: 500;
+}
+
+/* ═══════ HOW IT WORKS ═══════ */
+.how-section {
+  background: var(--bg-inverted);
+  border-radius: 28px; padding: clamp(48px, 6vw, 80px) clamp(24px, 5vw, 64px);
+  margin-bottom: 80px; color: var(--text-inverted); text-align: center;
+  position: relative; overflow: hidden;
+}
+.how-section::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 30% 70%, rgba(217,119,87,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 70% 20%, rgba(106,155,204,0.06) 0%, transparent 60%);
+  pointer-events: none;
+}
+.how-section h2 {
+  font-family: 'Lora', 'Georgia', serif; font-size: 1.75rem; font-weight: 600;
+  color: var(--text-inverted); letter-spacing: -0.01em; margin-bottom: 8px;
+  position: relative; z-index: 1;
+}
+.how-section > p {
+  font-size: 0.95rem; color: #9D9A91; margin-bottom: 48px;
+  position: relative; z-index: 1;
+}
+.flow-steps {
+  display: flex; gap: 32px; justify-content: center; flex-wrap: wrap;
+  position: relative; z-index: 1;
+}
+.flow-step { text-align: center; max-width: 180px; }
+.flow-step-num {
+  font-family: 'Lora', serif; font-size: 2.5rem; font-weight: 600;
+  color: var(--accent-orange); margin-bottom: 8px;
+}
+.flow-step h4 { font-size: 1rem; font-weight: 600; margin-bottom: 8px; }
+.flow-step p { font-size: 0.82rem; color: var(--text-muted); line-height: 1.6; }
+.flow-arrow {
+  color: var(--text-muted); font-size: 1.5rem; align-self: center;
+  font-family: 'Lora', serif;
+}
+
+/* ═══════ CTA ═══════ */
+.cta-section {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: 24px; padding: clamp(40px, 5vw, 64px);
+  text-align: center; margin-bottom: 80px;
+  box-shadow: var(--shadow-card);
+}
+.cta-section blockquote {
+  font-family: 'Lora', 'Georgia', serif; font-size: 1.3rem; font-weight: 500;
+  color: var(--text-primary); font-style: italic;
+  max-width: 500px; margin: 0 auto 12px; line-height: 1.6;
+}
+.cta-section .cta-author {
+  font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 24px;
+}
+.cta-btn {
+  display: inline-block; background: var(--accent-orange);
+  color: #fff; border: none; border-radius: 8px;
+  padding: 12px 32px; font-family: 'Poppins', sans-serif;
+  font-weight: 600; font-size: 0.95rem; cursor: pointer;
+  transition: all 0.2s var(--ease);
+  box-shadow: 0 4px 12px rgba(217,119,87,0.30);
+}
+.cta-btn:hover {
+  background: var(--accent-warm);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(217,119,87,0.40);
+}
+
+/* ═══════ FOOTER ═══════ */
+footer {
+  border-top: 1px solid var(--border-subtle);
+  padding: 40px 0; text-align: center;
+}
+footer p { font-size: 0.82rem; color: var(--text-muted); }
+
+/* ═══════ RESPONSIVE ═══════ */
+@media (max-width: 768px) {
+  .modules-grid { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+  .module-card-inner { flex-direction: column; }
+  .flow-arrow { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════ NAV ═══════ -->
+<nav id="nav">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">boost<span>4</span>u</a>
+    <div class="nav-links">
+      <a href="#modules">工作区</a>
+      <a href="#how">工作流</a>
+    </div>
+    <button class="nav-cta" onclick="location.href='login.html'">开始使用</button>
+  </div>
+</nav>
+
+<!-- ═══════ HERO — sticky 100vh ═══════ -->
+<section class="hero" id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-badge">企业级 AI 品牌内容平台</div>
+    <h1>品牌内容运营<br><em>从 3 小时到 3 分钟</em></h1>
+    <p>覆盖品牌撰稿、品牌可见度、内容策略、分发决策四大核心场景。AI 驱动全流程自动化，降低人力成本，提升内容产出效率。</p>
+    <div class="hero-stats">
+      <div><div class="hero-stat-value">11</div><div class="hero-stat-label">核心功能模块</div></div>
+      <div><div class="hero-stat-value">4</div><div class="hero-stat-label">主流 AI 引擎并行</div></div>
+      <div><div class="hero-stat-value">7-step</div><div class="hero-stat-label">标准化创作流程</div></div>
+      <div><div class="hero-stat-value">4-agent</div><div class="hero-stat-label">专家协同评审</div></div>
+    </div>
+  </div>
+  <div class="hero-scroll-hint">
+    <div class="mouse"></div>
+    <span>向下滚动</span>
+  </div>
+</section>
+
+<!-- ═══════ CONTENT — covers hero on scroll ═══════ -->
+<div class="content-wrapper" id="content">
+
+  <!-- Modules -->
+  <section class="container" id="modules">
+    <div class="section-header">
+      <h2>全链路解决方案</h2>
+      <p>四大模块覆盖品牌内容全生命周期，数据自动流转，减少重复劳动，提升团队整体效率。</p>
+    </div>
+
+    <div class="modules-grid">
+      <!-- Card 1 -->
+      <a href="content-studio.html" class="module-card">
+        <div class="module-card-inner">
+          <div class="module-card-icon"><img src="images/品牌撰稿.png" alt="品牌撰稿" draggable="false"></div>
+          <div class="module-card-content">
+            <h3>品牌撰稿</h3>
+            <div class="module-card-tag">7 步标准化品牌创作</div>
+            <p>标准化 7 步创作流程，从选题策略到成稿输出，确保内容质量可控。品牌风格锁定后自动适配，多格式一键导出，内容生产从此可量化、可复制。</p>
+            <div class="module-features">
+              <span class="module-feature-pill">品牌风格管理</span>
+              <span class="module-feature-pill">流式实时预览</span>
+              <span class="module-feature-pill">7 步标准流程</span>
+              <span class="module-feature-pill">Word / PDF 导出</span>
+            </div>
+          </div>
+        </div>
+      </a>
+
+      <!-- Card 2 -->
+      <a href="brand-intelligence.html" class="module-card">
+        <div class="module-card-inner">
+          <div class="module-card-icon"><img src="images/品牌可见度.png" alt="品牌可见度" draggable="false"></div>
+          <div class="module-card-content">
+            <h3>品牌可见度</h3>
+            <div class="module-card-tag">AI 搜索可见度追踪</div>
+            <p>多角度交叉验证，实时追踪品牌与竞品在 AI 搜索中的曝光表现。五维评分量化品牌竞争力，为战略决策提供坚实数据支撑。</p>
+            <div class="module-features">
+              <span class="module-feature-pill">多角度交叉验证</span>
+              <span class="module-feature-pill">实时联网搜索</span>
+              <span class="module-feature-pill">竞品对比分析</span>
+              <span class="module-feature-pill">品牌可见度评分</span>
+            </div>
+          </div>
+        </div>
+      </a>
+
+      <!-- Card 3 -->
+      <a href="content-insight.html" class="module-card">
+        <div class="module-card-inner">
+          <div class="module-card-icon"><img src="images/内容策略.png" alt="内容策略" draggable="false"></div>
+          <div class="module-card-content">
+            <h3>内容策略</h3>
+            <div class="module-card-tag">数据驱动内容策略</div>
+            <p>基于搜索数据自动生成内容策略报告。识别热点话题、挖掘关键词机会、分析用户情感倾向，矩阵模型精准定位最优发力方向。</p>
+            <div class="module-features">
+              <span class="module-feature-pill">热点话题挖掘</span>
+              <span class="module-feature-pill">关键词机会分析</span>
+              <span class="module-feature-pill">用户情感洞察</span>
+              <span class="module-feature-pill">优先级决策矩阵</span>
+            </div>
+          </div>
+        </div>
+      </a>
+
+      <!-- Card 4 -->
+      <a href="action-center.html" class="module-card">
+        <div class="module-card-inner">
+          <div class="module-card-icon"><img src="images/分发决策.png" alt="分发决策" draggable="false"></div>
+          <div class="module-card-content">
+            <h3>分发决策</h3>
+            <div class="module-card-tag">30+ 渠道智能匹配</div>
+            <p>智能匹配 30+ 分发渠道，四位专家同步评审提供多维度决策建议。可视化对比方案差异，每项决策有据可依，执行路径清晰可控。</p>
+            <div class="module-features">
+              <span class="module-feature-pill">30+ 渠道自动匹配</span>
+              <span class="module-feature-pill">专家协同评审</span>
+              <span class="module-feature-pill">可视化方案对比</span>
+              <span class="module-feature-pill">分发策略建议</span>
+            </div>
+          </div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="container" id="how">
+    <div class="how-section">
+      <h2>智能数据流转</h2>
+      <p>模块间数据自动衔接，上游产出直接作为下游分析输入，消除信息孤岛</p>
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="flow-step-num">01</div>
+          <h4>品牌撰稿</h4>
+          <p>标准化产出品牌文章，风格统一可批量复制</p>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-step-num">02</div>
+          <h4>品牌可见度</h4>
+          <p>多角度交叉验证，实时追踪品牌在 AI 搜索中的可见度</p>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-step-num">03</div>
+          <h4>内容策略</h4>
+          <p>基于搜索数据定位内容优化方向</p>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-step-num">04</div>
+          <h4>分发决策</h4>
+          <p>智能匹配渠道，AI 辅助制定分发策略</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="container">
+    <div class="cta-section">
+      <blockquote>"以数据驱动内容决策，用 AI 提升品牌运营效率。"</blockquote>
+      <p class="cta-author">11 项功能模块 · 灵活组合满足不同规模需求</p>
+      <button class="cta-btn" onclick="document.getElementById('modules').scrollIntoView({behavior:'smooth'})">探索解决方案</button>
+    </div>
+  </section>
+
+  <footer>
+    <p>Boost4u &mdash; 智能品牌内容管理平台</p>
+  </footer>
+
+</div><!-- /.content-wrapper -->
+
+<script>
+/* ═══════════════════════════════════════
+   NAV — transparent → solid on scroll
+   ═══════════════════════════════════════ */
+const nav = document.getElementById('nav');
+const hero = document.getElementById('hero');
+
+const navObserver = new IntersectionObserver((entries) => {
+  for (const e of entries) {
+    nav.classList.toggle('scrolled', e.intersectionRatio < 0.2);
+  }
+}, { threshold: [0, 0.2] });
+navObserver.observe(hero);
+
+/* ═══════════════════════════════════════
+   GSAP SCROLLTRIGGER — hero narrowing + content entrance
+   ═══════════════════════════════════════ */
+gsap.registerPlugin(ScrollTrigger);
+
+const contentWrapper = document.getElementById('content');
+
+// Hero narrows from full-width to match content as we scroll
+const heroProgress = { v: 0 };
+gsap.to(heroProgress, {
+  v: 1,
+  scrollTrigger: {
+    trigger: contentWrapper,
+    start: 'top 95%',
+    end: 'top 28%',
+    scrub: true
+  },
+  onUpdate: () => {
+    const p = heroProgress.v;
+    const m = Math.round(p * 40);          // 0 → 40px horizontal margin
+    hero.style.marginLeft   = p < 0.02 ? '0' : m + 'px';
+    hero.style.marginRight  = p < 0.02 ? '0' : m + 'px';
+    hero.style.borderRadius = Math.round(p * 28) + 'px';
+    // fade scroll hint
+    const hint = document.querySelector('.hero-scroll-hint');
+    if (hint) hint.style.opacity = 1 - p * 2;
+  }
+});
+
+// Content entrance animations
+document.querySelectorAll('.module-card, .how-section, .cta-section').forEach(el => {
+  ScrollTrigger.create({
+    trigger: el,
+    start: 'top 85%',
+    onEnter: () => {
+      gsap.fromTo(el,
+        { y: 36, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out', overwrite: true }
+      );
+    }
+  });
+});
+
+document.querySelectorAll('.section-header').forEach(el => {
+  ScrollTrigger.create({
+    trigger: el,
+    start: 'top 85%',
+    onEnter: () => {
+      gsap.fromTo(el.querySelectorAll('h2, p'),
+        { y: 24, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.5, stagger: 0.08, ease: 'power3.out', overwrite: true }
+      );
+    }
+  });
+});
+
+/* ═══════════════════════════════════════
+   PARTICLE SYSTEM — hero canvas
+   ═══════════════════════════════════════ */
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  if (!canvas) return;
+
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let mouse = { x: -1000, y: -1000 };
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    canvas.style.display = 'none';
+    return;
+  }
+
+  function resize() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const dpr = Math.min(devicePixelRatio, 2);
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.scale(dpr, dpr);
+  }
+
+  const COUNT = 60;
+  const CONN_DIST = 120;
+  const ORANGE = { r: 217, g: 119, b: 87 };
+
+  function create() {
+    return {
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      r: Math.random() * 2 + 0.6,
+      baseR: 0,
+      orange: Math.random() < 0.22,
+      alpha: Math.random() * 0.4 + 0.2,
+      phase: Math.random() * Math.PI * 2,
+      speed: Math.random() * 0.006 + 0.003
+    };
+  }
+
+  function init() {
+    particles = [];
+    for (let i = 0; i < COUNT; i++) {
+      const p = create();
+      p.baseR = p.r;
+      particles.push(p);
+    }
+  }
+
+  function draw(p) {
+    const s = Math.sin(p.phase) * 0.3 + 0.7;
+    const a = p.alpha * s;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    if (p.orange) {
+      ctx.fillStyle = `rgba(${ORANGE.r},${ORANGE.g},${ORANGE.b},${a})`;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${ORANGE.r},${ORANGE.g},${ORANGE.b},${a * 0.06})`;
+      ctx.fill();
+    } else {
+      ctx.fillStyle = `rgba(170,165,155,${a})`;
+      ctx.fill();
+    }
+  }
+
+  function connect() {
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d < CONN_DIST) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(170,165,155,${(1 - d / CONN_DIST) * 0.1})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function update() {
+    for (const p of particles) {
+      p.phase += p.speed;
+      p.y += p.vy;
+      p.x += p.vx;
+      if (p.y < -20) p.y = window.innerHeight + 20;
+      if (p.y > window.innerHeight + 20) p.y = -20;
+      if (p.x < -20) p.x = window.innerWidth + 20;
+      if (p.x > window.innerWidth + 20) p.x = -20;
+      const mdx = mouse.x - p.x;
+      const mdy = mouse.y - p.y;
+      const md = Math.sqrt(mdx * mdx + mdy * mdy);
+      if (md < 160 && md > 0) {
+        const f = 0.012 * (1 - md / 160);
+        p.vx += (mdx / md) * f;
+        p.vy += (mdy / md) * f;
+      }
+      p.vx *= 0.998;
+      p.vy *= 0.998;
+      p.r = p.baseR * (Math.sin(p.phase * 1.3) * 0.2 + 1);
+    }
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    update();
+    connect();
+    for (const p of particles) draw(p);
+    requestAnimationFrame(loop);
+  }
+
+  hero.addEventListener('mousemove', e => {
+    const r = hero.getBoundingClientRect();
+    mouse.x = e.clientX - r.left;
+    mouse.y = e.clientY - r.top;
+  });
+  hero.addEventListener('mouseleave', () => { mouse.x = -1000; mouse.y = -1000; });
+
+  window.addEventListener('resize', () => { resize(); init(); });
+  resize();
+  init();
+  loop();
+})();
+</script>
+
+</body>
+</html>
